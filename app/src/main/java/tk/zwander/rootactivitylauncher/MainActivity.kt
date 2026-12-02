@@ -218,16 +218,12 @@ open class MainActivity : ComponentActivity(), CoroutineScope by MainScope(),
                     info.packageName,
                     PackageManager.GET_ACTIVITIES or
                             PackageManager.GET_SERVICES or
-                            PackageManager.GET_RECEIVERS or
-                            PackageManager.GET_PERMISSIONS or
-                            PackageManager.GET_CONFIGURATIONS,
+                            PackageManager.GET_RECEIVERS,
                 ) ?: run {
                     listOf(
                         PackageManager.GET_ACTIVITIES,
                         PackageManager.GET_SERVICES,
                         PackageManager.GET_RECEIVERS,
-                        PackageManager.GET_PERMISSIONS,
-                        PackageManager.GET_CONFIGURATIONS,
                     ).map { flag ->
                         async {
                             val element = packageManager.getPackageInfoCompat(
@@ -237,12 +233,6 @@ open class MainActivity : ComponentActivity(), CoroutineScope by MainScope(),
                             element?.activities?.let { info.activities = it }
                             element?.services?.let { info.services = it }
                             element?.receivers?.let { info.receivers = it }
-                            element?.permissions?.let { info.permissions = it }
-                            element?.configPreferences?.let {
-                                info.configPreferences = it
-                            }
-                            element?.reqFeatures?.let { info.reqFeatures = it }
-                            element?.featureGroups?.let { info.featureGroups = it }
                         }
                     }.awaitAll()
 
@@ -274,8 +264,6 @@ open class MainActivity : ComponentActivity(), CoroutineScope by MainScope(),
                             PackageManager.GET_ACTIVITIES or
                                     PackageManager.GET_SERVICES or
                                     PackageManager.GET_RECEIVERS or
-                                    PackageManager.GET_PERMISSIONS or
-                                    PackageManager.GET_CONFIGURATIONS or
                                     PackageManager.MATCH_DISABLED_COMPONENTS or
                                     PackageManager.MATCH_DISABLED_UNTIL_USED_COMPONENTS,
                         )
@@ -321,8 +309,6 @@ open class MainActivity : ComponentActivity(), CoroutineScope by MainScope(),
             PackageManager.GET_ACTIVITIES or
                     PackageManager.GET_SERVICES or
                     PackageManager.GET_RECEIVERS or
-                    PackageManager.GET_PERMISSIONS or
-                    PackageManager.GET_CONFIGURATIONS or
                     PackageManager.MATCH_DISABLED_COMPONENTS or
                     PackageManager.MATCH_DISABLED_UNTIL_USED_COMPONENTS,
         )

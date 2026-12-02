@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import android.content.pm.PackageManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
@@ -62,13 +64,37 @@ fun <T : Any> ComponentInfoDialog(
             mutableStateListOf<AnnotatedString>()
         }
 
+        val context = LocalContext.current
+
         LaunchedEffect(query) {
             val d = if (dump.isEmpty()) {
                 withContext(Dispatchers.IO) {
                     when (info) {
                         is ActivityInfo -> processActivityInfo(info)
                         is ServiceInfo -> processServiceInfo(info)
-                        is PackageInfo -> processPackageInfo(info)
+                        is PackageInfo -> {
+                            //Permissions and configurations are no longer loaded
+                            //at startup for memory reasons, so reload them
+                            //on demand only when the dialog is actually opened.
+                            val fullInfo = try {
+                                context.packageManager.getPackageInfo(
+                                    info.packageName,
+                                    PackageManager.GET_PERMISSIONS or
+                                            PackageManager.GET_CONFIGURATIONS,
+                                )
+                            } catch (_: Exception) {
+                                null
+                            }
+
+                            fullInfo?.let {
+                                info.permissions = it.permissions
+                                info.configPreferences = it.configPreferences
+                                info.reqFeatures = it.reqFeatures
+                                info.featureGroups = it.featureGroups
+                            }
+
+                            processPackageInfo(info)
+                        }
                         else -> listOf()
                     }
                 }

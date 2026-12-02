@@ -9,11 +9,17 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -24,12 +30,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -55,6 +60,7 @@ import tk.zwander.rootactivitylauncher.data.component.BaseComponentInfo
 import tk.zwander.rootactivitylauncher.data.model.AppModel
 import tk.zwander.rootactivitylauncher.util.LocalMainModel
 import tk.zwander.rootactivitylauncher.util.extractApk
+import tk.zwander.rootactivitylauncher.util.plus
 import tk.zwander.rootactivitylauncher.views.components.AppList
 import tk.zwander.rootactivitylauncher.views.components.Menu
 import tk.zwander.rootactivitylauncher.views.components.SearchComponent
@@ -137,7 +143,6 @@ fun MainView(
         refreshing = false
     }
 
-
     Surface(
         modifier = modifier,
     ) {
@@ -150,124 +155,141 @@ fun MainView(
                 onRefresh()
             },
         ) {
-            Scaffold(
-                topBar = {
-                    TopAppBar(
-                        title = {
-                            if (!isSearching) {
-                                Text(text = stringResource(id = R.string.app_name))
+            Box(
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .statusBarsPadding(),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 64.dp)
+                            .padding(horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        AnimatedVisibility(visible = !isSearching) {
+                            Text(
+                                text = stringResource(id = R.string.app_name),
+                                style = MaterialTheme.typography.titleLarge,
+                                modifier = Modifier.padding(start = 12.dp),
+                            )
+                        }
+
+                        SearchComponent(
+                            expanded = isSearching,
+                            query = query!!,
+                            onExpandChange = {
+                                mainModel.isSearching.value = it
+                            },
+                            onQueryChange = {
+                                mainModel.query.value = it
+                            },
+                            modifier = if (isSearching) {
+                                Modifier.weight(1f)
+                            } else {
+                                Modifier
+                            },
+                        )
+
+                        AnimatedVisibility(visible = !isSearching) {
+                            IconButton(
+                                onClick = {
+                                    showingFilterDialog = true
+                                },
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_baseline_filter_list_24),
+                                    contentDescription = stringResource(id = R.string.filter),
+                                )
                             }
-                        },
-                        actions = {
-                            SearchComponent(
-                                expanded = isSearching,
-                                query = query!!,
-                                onExpandChange = {
-                                    mainModel.isSearching.value = it
+                        }
+
+                        AnimatedVisibility(visible = !isSearching) {
+                            IconButton(
+                                onClick = {
+                                    showingSortDialog = true
                                 },
-                                onQueryChange = {
-                                    mainModel.query.value = it
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.sort),
+                                    contentDescription = stringResource(id = R.string.sort_apps),
+                                )
+                            }
+                        }
+
+                        AnimatedVisibility(visible = !isSearching) {
+                            Menu()
+                        }
+                    }
+
+                    AnimatedVisibility(visible = isSearching) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            FilterChip(
+                                selected = useRegex,
+                                onClick = {
+                                    mainModel.useRegex.value = !useRegex
                                 },
-                                modifier = Modifier.weight(1f),
+                                label = {
+                                    Text(text = stringResource(id = R.string.regex))
+                                },
                             )
 
-                            AnimatedVisibility(visible = !isSearching) {
-                                IconButton(
-                                    onClick = {
-                                        showingFilterDialog = true
-                                    },
-                                ) {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.ic_baseline_filter_list_24),
-                                        contentDescription = stringResource(id = R.string.filter),
-                                    )
-                                }
-                            }
-
-                            AnimatedVisibility(visible = !isSearching) {
-                                IconButton(
-                                    onClick = {
-                                        showingSortDialog = true
-                                    },
-                                ) {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.sort),
-                                        contentDescription = stringResource(id = R.string.sort_apps),
-                                    )
-                                }
-                            }
-
-                            AnimatedVisibility(visible = !isSearching) {
-                                Menu()
-                            }
-                        },
-                    )
-                },
-                floatingActionButton = {
-                    AnimatedVisibility(visible = progress == null && firstIndex > 0) {
-                        SmallFloatingActionButton(
-                            onClick = {
-                                scope.launch {
-                                    appListState.animateScrollToItem(0)
-                                }
-                            },
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.KeyboardArrowUp,
-                                contentDescription = stringResource(id = R.string.scroll_top),
+                            FilterChip(
+                                selected = includeComponents,
+                                onClick = {
+                                    mainModel.includeComponents.value = !includeComponents
+                                },
+                                label = {
+                                    Text(text = stringResource(id = R.string.include_components))
+                                },
                             )
                         }
                     }
-                },
-                content = { contentPadding ->
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                    ) {
-                        AnimatedVisibility(visible = isSearching) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                FilterChip(
-                                    selected = useRegex,
-                                    onClick = {
-                                        mainModel.useRegex.value = !useRegex
-                                    },
-                                    label = {
-                                        Text(text = stringResource(id = R.string.regex))
-                                    },
-                                )
 
-                                FilterChip(
-                                    selected = includeComponents,
-                                    onClick = {
-                                        mainModel.includeComponents.value = !includeComponents
-                                    },
-                                    label = {
-                                        Text(text = stringResource(id = R.string.include_components))
-                                    },
-                                )
+                    AppList(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        appListState = appListState,
+                        isForTasker = isForTasker,
+                        onItemSelected = onItemSelected,
+                        extractCallback = {
+                            extractInfo = it
+                        },
+                        filteredApps = filteredApps,
+                        contentPaddingValues = contentPaddingSafe(),
+                    )
+                }
+
+                AnimatedVisibility(
+                    visible = progress == null && firstIndex > 0,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .navigationBarsPadding()
+                        .padding(16.dp),
+                ) {
+                    SmallFloatingActionButton(
+                        onClick = {
+                            scope.launch {
+                                appListState.animateScrollToItem(0)
                             }
-                        }
-
-                        AppList(
-                            modifier = Modifier
-                                .fillMaxWidth(),
-                            appListState = appListState,
-                            isForTasker = isForTasker,
-                            onItemSelected = onItemSelected,
-                            extractCallback = {
-                                extractInfo = it
-                            },
-                            filteredApps = filteredApps,
-                            contentPaddingValues = contentPadding,
+                        },
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.KeyboardArrowUp,
+                            contentDescription = stringResource(id = R.string.scroll_top),
                         )
                     }
-                },
-                modifier = Modifier.fillMaxSize(),
-            )
+                }
+            }
 
             ScrimView(
                 modifier = Modifier.fillMaxSize(),
@@ -360,4 +382,9 @@ fun MainView(
             modifier = Modifier.fillMaxWidth(0.9f)
         )
     }
+}
+
+@Composable
+private fun contentPaddingSafe(): PaddingValues {
+    return PaddingValues(8.dp) + WindowInsets.navigationBars.asPaddingValues()
 }

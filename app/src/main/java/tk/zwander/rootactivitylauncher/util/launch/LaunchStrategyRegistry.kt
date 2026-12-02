@@ -206,7 +206,12 @@ sealed interface ActivityLaunchStrategy : LaunchStrategy {
         override val descRes: Int = R.string.launch_strategy_root_desc
 
         override fun makeCommand(args: LaunchArgs): String {
-            return "am start -n ${args.intent.toUri(0)}"
+            val cmp = args.intent.component?.flattenToString()
+            return if (cmp != null) {
+                "am start -n '${cmp}'"
+            } else {
+                "am start '${args.intent.toUri(0)}'"
+            }
         }
     }
 }
@@ -257,7 +262,17 @@ sealed interface ServiceLaunchStrategy : LaunchStrategy {
         override val descRes: Int = R.string.launch_strategy_root_desc
 
         override fun makeCommand(args: LaunchArgs): String {
-            return "am startservice ${args.intent.toUri(0)}"
+            val cmd = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                "am start-service"
+            } else {
+                "am startservice"
+            }
+            val cmp = args.intent.component?.flattenToString()
+            return if (cmp != null) {
+                "$cmd -n '${cmp}'"
+            } else {
+                "$cmd '${args.intent.toUri(0)}'"
+            }
         }
     }
 }
@@ -294,7 +309,12 @@ sealed interface ReceiverLaunchStrategy : LaunchStrategy {
         override val descRes: Int = R.string.launch_strategy_root_desc
 
         override fun makeCommand(args: LaunchArgs): String {
-            return "am broadcast ${args.intent.toUri(0)}"
+            val cmp = args.intent.component?.flattenToString()
+            return if (cmp != null) {
+                "am broadcast -n '${cmp}'"
+            } else {
+                "am broadcast '${args.intent.toUri(0)}'"
+            }
         }
     }
 }

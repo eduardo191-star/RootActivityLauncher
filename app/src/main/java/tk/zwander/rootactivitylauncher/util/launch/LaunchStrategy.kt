@@ -273,7 +273,7 @@ interface IterativeLaunchStrategy : LaunchStrategy {
 }
 
 private fun LaunchArgs.addToCommand(command: StringBuilder) {
-    command.append(" -a ${intent.action}")
+    intent.action?.let { command.append(" -a '${it}'") }
 
     if (extras.isNotEmpty()) {
         extras.forEach {
@@ -283,7 +283,7 @@ private fun LaunchArgs.addToCommand(command: StringBuilder) {
 
     if (intent.categories?.isNotEmpty() == true) {
         intent.categories.forEach {
-            command.append(" -c \"${it}\"")
+            command.append(" -c '${it}'")
         }
     }
 }

@@ -208,7 +208,10 @@ open class MainActivity : ComponentActivity(), CoroutineScope by MainScope(),
 
     @SuppressLint("InlinedApi")
     private suspend fun loadAppsSeparately(): List<PackageInfo> {
-        return packageManager.getInstalledPackagesCompat(PackageManager.MATCH_DISABLED_COMPONENTS)
+        return packageManager.getInstalledPackagesCompat(
+            PackageManager.MATCH_DISABLED_COMPONENTS or
+                    PackageManager.MATCH_DISABLED_UNTIL_USED_COMPONENTS,
+        )
             .map { info ->
                 //Try to get all the components for this package at once.
                 packageManager.getPackageInfoCompat(
@@ -273,7 +276,8 @@ open class MainActivity : ComponentActivity(), CoroutineScope by MainScope(),
                                     PackageManager.GET_RECEIVERS or
                                     PackageManager.GET_PERMISSIONS or
                                     PackageManager.GET_CONFIGURATIONS or
-                                    PackageManager.MATCH_DISABLED_COMPONENTS,
+                                    PackageManager.MATCH_DISABLED_COMPONENTS or
+                                    PackageManager.MATCH_DISABLED_UNTIL_USED_COMPONENTS,
                         )
                     } catch (_: BadParcelableException) {
                         loadAppsSeparately()
@@ -319,7 +323,8 @@ open class MainActivity : ComponentActivity(), CoroutineScope by MainScope(),
                     PackageManager.GET_RECEIVERS or
                     PackageManager.GET_PERMISSIONS or
                     PackageManager.GET_CONFIGURATIONS or
-                    PackageManager.MATCH_DISABLED_COMPONENTS,
+                    PackageManager.MATCH_DISABLED_COMPONENTS or
+                    PackageManager.MATCH_DISABLED_UNTIL_USED_COMPONENTS,
         )
     }
 

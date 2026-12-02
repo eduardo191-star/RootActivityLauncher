@@ -15,7 +15,7 @@ android {
     defaultConfig {
         applicationId = "tk.zwander.rootactivitylauncher"
         namespace = "tk.zwander.rootactivitylauncher"
-        minSdk = 21
+        minSdk = 23
         targetSdk = 36
         versionCode = 33
         versionName = versionCode.toString()

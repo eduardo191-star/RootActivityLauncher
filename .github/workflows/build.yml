@@ -60,4 +60,4 @@ jobs:
         with:
           tag_name: build-${{ github.run_number }}
           name: Root Activity Launcher (build ${{ github.run_number }})
-          files: *-signed.apk
+          files: "*-signed.apk"

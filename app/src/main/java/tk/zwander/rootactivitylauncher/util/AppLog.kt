@@ -15,10 +15,12 @@ import android.util.Log
  * so leaving logging enabled costs almost nothing.
  */
 object AppLog {
-    private const val PREFIX = "RAL/"
+    @PublishedApi
+    internal const val PREFIX = "RAL/"
 
+    @PublishedApi
     @Volatile
-    var enabled = true
+    internal var enabled = true
 
     fun d(tag: String, message: () -> String) {
         if (enabled) Log.d(PREFIX + tag, message())

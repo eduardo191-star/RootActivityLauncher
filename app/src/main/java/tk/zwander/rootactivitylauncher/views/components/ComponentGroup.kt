@@ -129,8 +129,7 @@ fun ComponentGroup(
                                 .padding(
                                     start = 32.dp,
                                     end = 8.dp,
-                                )
-                                .animateItem(),
+                                ),
                         )
                     }
                 }

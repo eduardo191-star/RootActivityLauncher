@@ -3,9 +3,11 @@ package tk.zwander.rootactivitylauncher.data.model
 import kotlinx.atomicfu.atomic
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.fold
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -44,6 +46,13 @@ class MainModel(
 
     val query = MutableStateFlow("")
 
+    /**
+     * The query as the user types it is debounced so that the full
+     * filter-and-sort pass only runs after the user stops typing.
+     */
+    @OptIn(FlowPreview::class)
+    private val debouncedQuery = query.debounce(300)
+
     val progress = MutableStateFlow<Float?>(null)
 
     val useRegex = MutableStateFlow(false)
@@ -54,8 +63,8 @@ class MainModel(
     val filteredApps = combine(
         isSearching, useRegex, includeComponents,
         apps, enabledFilterMode, exportedFilterMode,
-        permissionFilterMode, componentFilterMode, query,
-        sortAppsBy, sortOrder, totalInitialSize, systemAppsFilterMode,
+        permissionFilterMode, componentFilterMode, debouncedQuery,
+        sortAppsBy, sortOrder, systemAppsFilterMode,
     ) { flowValues ->
         val useRegex = flowValues[1] as Boolean
         @Suppress("UNCHECKED_CAST")
@@ -67,7 +76,7 @@ class MainModel(
         val query = flowValues[8] as String
         val sortAppsBy = flowValues[9] as SortMode
         val sortOrder = flowValues[10] as SortOrder
-        val systemAppsFilterMode = flowValues[12] as FilterMode.SystemAppFilterMode
+        val systemAppsFilterMode = flowValues[11] as FilterMode.SystemAppFilterMode
 
         val hasFilters = query.isNotBlank() ||
                 enabledFilterMode != FilterMode.EnabledFilterMode.ShowAll ||

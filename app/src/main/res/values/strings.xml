@@ -1,6 +1,9 @@
 <resources>
     <string name="app_name">Root Activity Launcher</string>
     <string name="app_count">%1$d apps</string>
+    <string name="quick_filter_all">All</string>
+    <string name="quick_filter_user">User</string>
+    <string name="quick_filter_system">System</string>
 
     <string name="extras">Extras</string>
     <string name="action">Action</string>

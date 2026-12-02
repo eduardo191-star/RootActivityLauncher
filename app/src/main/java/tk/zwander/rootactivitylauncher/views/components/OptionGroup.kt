@@ -1,19 +1,24 @@
 package tk.zwander.rootactivitylauncher.views.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import tk.zwander.rootactivitylauncher.data.BaseOption
 
+/**
+ * A labeled group of single-select options, rendered as a compact row of
+ * filter chips instead of a list of radio cards.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun <T : BaseOption> OptionGroup(
     name: String,
@@ -23,31 +28,27 @@ fun <T : BaseOption> OptionGroup(
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(
             text = name,
-            fontSize = 18.sp,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        Column(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             modes.forEach { mode ->
-                SelectableCard(
+                FilterChip(
                     selected = mode.labelRes == selectedMode.labelRes,
                     onClick = { onModeSelected(mode) },
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
+                    label = {
                         Text(text = stringResource(id = mode.labelRes))
-                    }
-                }
+                    },
+                )
             }
         }
     }

@@ -33,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import tk.zwander.rootactivitylauncher.data.component.BaseComponentInfo
@@ -50,6 +51,7 @@ fun ComponentGroup(
     onItemSelected: (BaseComponentInfo) -> Unit,
     modifier: Modifier = Modifier,
     count: Int = items.size,
+    icon: ImageVector? = null,
 ) {
     val rotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
@@ -79,6 +81,15 @@ fun ComponentGroup(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                if (icon != null) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+
                 Text(
                     text = titleText,
                     style = MaterialTheme.typography.titleSmall,

@@ -1,10 +1,13 @@
 package tk.zwander.rootactivitylauncher.views.components
 
 import android.annotation.SuppressLint
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -95,6 +98,7 @@ fun AppItem(
                 onItemSelected = selectionCallback,
                 modifier = Modifier.fillMaxWidth(),
                 count = activityCount,
+                icon = Icons.Default.PlayArrow,
             )
 
             ComponentGroup(
@@ -110,6 +114,7 @@ fun AppItem(
                 onItemSelected = selectionCallback,
                 modifier = Modifier.fillMaxWidth(),
                 count = servicesCount,
+                icon = Icons.Default.Settings,
             )
 
             ComponentGroup(
@@ -125,6 +130,7 @@ fun AppItem(
                 onItemSelected = selectionCallback,
                 modifier = Modifier.fillMaxWidth(),
                 count = receiversCount,
+                icon = Icons.Default.Notifications,
             )
         }
     }

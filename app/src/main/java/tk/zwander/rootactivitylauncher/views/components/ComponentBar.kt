@@ -341,14 +341,13 @@ private fun BarGuts(
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 whichButtons.forEach { button ->
                     val buttonEnabled = button !is ComponentActionButton.LaunchButton || enabled
 
                     button.Render(
                         enabled = buttonEnabled,
-                        modifier = Modifier.weight(1f),
                     )
                 }
             }

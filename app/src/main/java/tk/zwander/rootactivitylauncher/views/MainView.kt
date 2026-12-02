@@ -58,6 +58,7 @@ import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import tk.zwander.rootactivitylauncher.R
+import tk.zwander.rootactivitylauncher.data.FilterMode
 import tk.zwander.rootactivitylauncher.data.component.BaseComponentInfo
 import tk.zwander.rootactivitylauncher.data.model.AppModel
 import tk.zwander.rootactivitylauncher.util.LocalMainModel
@@ -262,6 +263,51 @@ fun MainView(
                                 },
                             )
                         }
+                    }
+
+                    //Quick filters: app origin, always available.
+                    val systemAppsMode by mainModel.systemAppsFilterMode.collectAsState()
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        FilterChip(
+                            selected = systemAppsMode ==
+                                    FilterMode.SystemAppFilterMode.ShowAll,
+                            onClick = {
+                                mainModel.systemAppsFilterMode.value =
+                                    FilterMode.SystemAppFilterMode.ShowAll
+                            },
+                            label = {
+                                Text(text = stringResource(id = R.string.quick_filter_all))
+                            },
+                        )
+
+                        FilterChip(
+                            selected = systemAppsMode ==
+                                    FilterMode.SystemAppFilterMode.ShowNonSystemApps,
+                            onClick = {
+                                mainModel.systemAppsFilterMode.value =
+                                    FilterMode.SystemAppFilterMode.ShowNonSystemApps
+                            },
+                            label = {
+                                Text(text = stringResource(id = R.string.quick_filter_user))
+                            },
+                        )
+
+                        FilterChip(
+                            selected = systemAppsMode ==
+                                    FilterMode.SystemAppFilterMode.ShowSystemApps,
+                            onClick = {
+                                mainModel.systemAppsFilterMode.value =
+                                    FilterMode.SystemAppFilterMode.ShowSystemApps
+                            },
+                            label = {
+                                Text(text = stringResource(id = R.string.quick_filter_system))
+                            },
+                        )
                     }
 
                     AppList(

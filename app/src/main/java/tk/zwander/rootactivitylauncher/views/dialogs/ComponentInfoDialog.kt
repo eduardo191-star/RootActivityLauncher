@@ -40,6 +40,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tk.zwander.rootactivitylauncher.R
+import tk.zwander.rootactivitylauncher.util.AppLog
 import tk.zwander.rootactivitylauncher.util.applyQuery
 import tk.zwander.rootactivitylauncher.util.processActivityInfo
 import tk.zwander.rootactivitylauncher.util.processPackageInfo
@@ -68,7 +69,8 @@ fun <T : Any> ComponentInfoDialog(
 
         LaunchedEffect(query) {
             val d = if (dump.isEmpty()) {
-                withContext(Dispatchers.IO) {
+                AppLog.time("InfoDialog", "Building component dump") {
+                    withContext(Dispatchers.IO) {
                     when (info) {
                         is ActivityInfo -> processActivityInfo(info)
                         is ServiceInfo -> processServiceInfo(info)
@@ -96,6 +98,7 @@ fun <T : Any> ComponentInfoDialog(
                             processPackageInfo(info)
                         }
                         else -> listOf()
+                    }
                     }
                 }
             } else dump

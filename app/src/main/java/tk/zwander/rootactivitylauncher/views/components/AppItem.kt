@@ -68,13 +68,12 @@ fun AppItem(
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             AppBar(
                 showActions = !isForTasker && info is AppModel,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 8.dp, top = 8.dp, end = 8.dp, bottom = 8.dp),
+                    .padding(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 4.dp),
                 app = info,
                 extractCallback = extractCallback,
                 enabled = enabled,

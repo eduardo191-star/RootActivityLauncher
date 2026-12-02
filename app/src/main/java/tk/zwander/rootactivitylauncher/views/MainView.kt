@@ -21,7 +21,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -51,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.Dispatchers
@@ -76,9 +78,7 @@ fun MainView(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val appListState = remember {
-        LazyStaggeredGridState()
-    }
+    val appListState = rememberLazyListState()
     val context = LocalContext.current
     val mainModel = LocalMainModel.current
     val scope = rememberCoroutineScope()
@@ -163,36 +163,33 @@ fun MainView(
                         .fillMaxSize()
                         .statusBarsPadding(),
                 ) {
+                    //Header: title and count on the left, actions on the right.
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 64.dp)
-                            .padding(horizontal = 4.dp),
+                            .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        AnimatedVisibility(visible = !isSearching) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                        ) {
                             Text(
                                 text = stringResource(id = R.string.app_name),
                                 style = MaterialTheme.typography.titleLarge,
-                                modifier = Modifier.padding(start = 12.dp),
+                                fontWeight = FontWeight.Bold,
                             )
-                        }
 
-                        SearchComponent(
-                            expanded = isSearching,
-                            query = query!!,
-                            onExpandChange = {
-                                mainModel.isSearching.value = it
-                            },
-                            onQueryChange = {
-                                mainModel.query.value = it
-                            },
-                            modifier = if (isSearching) {
-                                Modifier.weight(1f)
-                            } else {
-                                Modifier
-                            },
-                        )
+                            AnimatedVisibility(visible = !isSearching) {
+                                Text(
+                                    text = stringResource(
+                                        id = R.string.app_count,
+                                        filteredApps.size,
+                                    ),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
 
                         AnimatedVisibility(visible = !isSearching) {
                             IconButton(
@@ -225,11 +222,24 @@ fun MainView(
                         }
                     }
 
+                    //Persistent pill-shaped search bar.
+                    SearchComponent(
+                        expanded = isSearching,
+                        query = query!!,
+                        onExpandChange = {
+                            mainModel.isSearching.value = it
+                        },
+                        onQueryChange = {
+                            mainModel.query.value = it
+                        },
+                    )
+
+                    //Extra search options, only while the search bar is focused.
                     AnimatedVisibility(visible = isSearching) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
+                                .padding(horizontal = 16.dp, vertical = 4.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             FilterChip(

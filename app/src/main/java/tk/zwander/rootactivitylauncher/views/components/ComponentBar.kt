@@ -214,7 +214,7 @@ private fun BarGuts(
 
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -302,36 +302,24 @@ private fun BarGuts(
                         )
 
                         subLabel?.let {
-                            Text(
-                                text = subLabel,
-                                fontSize = 12.sp,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-                                lineHeight = 12.sp
+                            val versionParts = listOfNotNull(
+                                versionName,
+                                versionCode?.let { code -> "($code)" },
                             )
-                        }
 
-                        if (versionName != null || versionCode != null) {
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                versionName?.let {
-                                    Text(
-                                        text = versionName,
-                                        fontSize = 12.sp,
-                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-                                        lineHeight = 12.sp,
-                                    )
-                                }
-
-                                versionCode?.let {
-                                    Text(
-                                        text = "($versionCode)",
-                                        fontSize = 12.sp,
-                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-                                        lineHeight = 12.sp,
-                                    )
-                                }
+                            val detailText = if (versionParts.isEmpty()) {
+                                subLabel
+                            } else {
+                                "$subLabel \u2022 ${versionParts.joinToString(" ")}"
                             }
+
+                            Text(
+                                text = detailText,
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                lineHeight = 14.sp,
+                                maxLines = 2,
+                            )
                         }
                     }
                 }

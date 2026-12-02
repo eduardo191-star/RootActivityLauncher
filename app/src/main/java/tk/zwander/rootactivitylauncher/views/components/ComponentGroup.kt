@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import tk.zwander.rootactivitylauncher.data.component.BaseComponentInfo
+import tk.zwander.rootactivitylauncher.util.AppLog
 
 @Composable
 fun ComponentGroup(
@@ -55,6 +56,8 @@ fun ComponentGroup(
         label = "Expanded_${stringResource(titleRes, count)}",
     )
 
+    val titleText = stringResource(id = titleRes, count)
+
     AnimatedVisibility(visible = count > 0) {
         Column(
             modifier = modifier
@@ -62,22 +65,23 @@ fun ComponentGroup(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = 44.dp)
                     .clickable(
                         interactionSource = remember {
                             MutableInteractionSource()
                         },
                         indication = ripple()
                     ) {
+                        AppLog.d("Group") { "Toggling $titleText -> ${!expanded}" }
                         onExpandChange(!expanded)
                     }
-                    .padding(8.dp),
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    text = stringResource(id = titleRes, count),
-                    style = MaterialTheme.typography.titleMedium,
+                    text = titleText,
+                    style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
 
@@ -107,9 +111,9 @@ fun ComponentGroup(
                         .fillMaxWidth()
                         .heightIn(max = 500.dp)
                         .animateContentSize(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                     contentPadding = PaddingValues(
-                        top = 8.dp,
+                        top = 4.dp,
                         bottom = 8.dp,
                     )
                 ) {

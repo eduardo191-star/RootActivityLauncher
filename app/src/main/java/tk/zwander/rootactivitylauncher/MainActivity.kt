@@ -42,6 +42,7 @@ import tk.zwander.rootactivitylauncher.util.LocalMainModel
 import tk.zwander.rootactivitylauncher.util.PermissionResultListener
 import tk.zwander.rootactivitylauncher.util.distinctByPackageName
 import tk.zwander.rootactivitylauncher.util.forEachParallel
+import tk.zwander.rootactivitylauncher.util.AppLog
 import tk.zwander.rootactivitylauncher.util.getInstalledPackagesCompat
 import tk.zwander.rootactivitylauncher.util.getPackageInfoCompat
 import tk.zwander.rootactivitylauncher.util.hasShizukuPermission
@@ -196,7 +197,7 @@ open class MainActivity : ComponentActivity(), CoroutineScope by MainScope(),
     }
 
     override fun onPermissionResult(granted: Boolean) {
-        // Currently no-op
+        AppLog.i("Main") { "Shizuku permission granted=$granted" }
     }
 
     override fun onDestroy() {
@@ -257,6 +258,9 @@ open class MainActivity : ComponentActivity(), CoroutineScope by MainScope(),
             //attached. Attempt to retrieve all components at once per-app. If that fails, retrieve
             //each set of components individually and combine them.
             //https://twitter.com/Wander1236/status/1412928863798190083?s=20
+            val loadStart = System.currentTimeMillis()
+            AppLog.i("Main") { "Starting app load (silent=$silent)" }
+
             val apps = withContext(Dispatchers.IO) {
                 if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M) {
                     try {
@@ -268,11 +272,19 @@ open class MainActivity : ComponentActivity(), CoroutineScope by MainScope(),
                                     PackageManager.MATCH_DISABLED_UNTIL_USED_COMPONENTS,
                         )
                     } catch (_: BadParcelableException) {
+                        AppLog.w("Main") {
+                            "getInstalledPackages threw BadParcelableException, " +
+                                    "falling back to per-app loading"
+                        }
                         loadAppsSeparately()
                     }
                 } else {
                     loadAppsSeparately()
                 }
+            }
+
+            AppLog.i("Main") {
+                "Fetched ${apps.size} packages in ${System.currentTimeMillis() - loadStart}ms"
             }
 
             val max = apps.size - 1
@@ -284,8 +296,16 @@ open class MainActivity : ComponentActivity(), CoroutineScope by MainScope(),
             val lastUpdate = atomic(0L)
 
             apps.forEachParallel(context = Dispatchers.IO, scope = this) { app ->
+                val appStart = System.currentTimeMillis()
                 loadApp(app, packageManager).let {
                     loaded.add(it)
+                    AppLog.d("Main") {
+                        "Loaded ${it.label} (${app.packageName}) with " +
+                                "${app.activities?.size ?: 0} activities, " +
+                                "${app.services?.size ?: 0} services, " +
+                                "${app.receivers?.size ?: 0} receivers " +
+                                "in ${System.currentTimeMillis() - appStart}ms"
+                    }
                 }
 
                 if (!silent) {
@@ -297,6 +317,10 @@ open class MainActivity : ComponentActivity(), CoroutineScope by MainScope(),
 
             launch(Dispatchers.IO) {
                 model.apps.value = loaded.distinctByPackageName()
+                AppLog.i("Main") {
+                    "App load finished: ${model.apps.value.size} unique apps " +
+                            "in ${System.currentTimeMillis() - loadStart}ms total"
+                }
                 model.resetProgress()
             }
         }

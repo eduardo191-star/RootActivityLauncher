@@ -3,12 +3,12 @@ package tk.zwander.rootactivitylauncher.util.launch
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.util.Log
 import androidx.core.net.toUri
 import tk.zwander.rootactivitylauncher.R
 import tk.zwander.rootactivitylauncher.data.ExtraInfo
 import tk.zwander.rootactivitylauncher.data.component.ComponentType
 import tk.zwander.rootactivitylauncher.data.prefs
+import tk.zwander.rootactivitylauncher.util.AppLog
 import tk.zwander.rootactivitylauncher.util.findActionForComponent
 import tk.zwander.rootactivitylauncher.util.findCategoriesForComponent
 import tk.zwander.rootactivitylauncher.util.findDataForComponent
@@ -58,15 +58,25 @@ private suspend inline fun Context.performLaunch(args: LaunchArgs, type: Compone
     strategies?.forEach { (obj, clazz) ->
         with (obj) {
             if (canRun(args)) {
+                AppLog.i("Launch") {
+                    "Trying strategy ${clazz.simpleName} " +
+                            "for ${args.intent.component?.flattenToString()}"
+                }
+
                 val latestResult = tryLaunch(args)
 
-                Log.e("RootActivityLauncher", "$clazz $latestResult")
-
                 if (latestResult.isEmpty()) {
+                    AppLog.i("Launch") { "Strategy ${clazz.simpleName} succeeded" }
                     return listOf()
                 } else {
+                    AppLog.w("Launch") {
+                        "Strategy ${clazz.simpleName} failed: " +
+                                latestResult.joinToString("; ") { r -> r.message ?: "unknown error" }
+                    }
                     errors.addAll(latestResult.map { r -> resources.getString(obj.labelRes) to r })
                 }
+            } else {
+                AppLog.d("Launch") { "Strategy ${clazz.simpleName} skipped (canRun=false)" }
             }
         }
     }
@@ -90,5 +100,18 @@ suspend fun Context.launch(
     strategy: LaunchStrategy? = null,
     launchArgs: LaunchArgs = createLaunchArgs(extras, componentKey),
 ): List<Pair<String, Throwable>> {
-    return performLaunch(launchArgs, type, strategy)
+    AppLog.i("Launch") {
+        "Launch requested: type=$type component=$componentKey " +
+                "strategy=${strategy?.let { it::class.simpleName } ?: "auto"} " +
+                "extras=${extras.size}"
+    }
+
+    return performLaunch(launchArgs, type, strategy).also { errors ->
+        if (errors.isNotEmpty()) {
+            AppLog.e("Launch") {
+                "Launch failed for $componentKey: " +
+                        errors.joinToString("; ") { (label, err) -> "$label: ${err.message}" }
+            }
+        }
+    }
 }

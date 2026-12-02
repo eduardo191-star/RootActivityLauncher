@@ -14,6 +14,7 @@ import tk.zwander.rootactivitylauncher.data.FilterMode
 import tk.zwander.rootactivitylauncher.data.SortMode
 import tk.zwander.rootactivitylauncher.data.SortOrder
 import tk.zwander.rootactivitylauncher.util.AdvancedSearcher
+import tk.zwander.rootactivitylauncher.util.AppLog
 import tk.zwander.rootactivitylauncher.util.distinctByPackageName
 import tk.zwander.rootactivitylauncher.util.isSystemAppCompat
 import java.util.regex.PatternSyntaxException
@@ -74,6 +75,8 @@ class MainModel(
                 permissionFilterMode != FilterMode.PermissionFilterMode.ShowAll
 
         withContext(Dispatchers.IO) {
+            val filterStart = System.currentTimeMillis()
+
             val filtered = if (hasFilters ||
                 (componentFilterMode !is FilterMode.HasComponentsFilterMode.ShowAll) ||
                 (systemAppsFilterMode !is FilterMode.SystemAppFilterMode.ShowAll)) {
@@ -100,6 +103,11 @@ class MainModel(
             }
 
             sorted.distinctByPackageName().also {
+                AppLog.d("Filter") {
+                    "Filtered ${apps.size} -> ${it.size} apps " +
+                            "in ${System.currentTimeMillis() - filterStart}ms " +
+                            "(query=\"$query\", regex=$useRegex, components=${includeComponents.value})"
+                }
                 progress.value = null
             }
         }

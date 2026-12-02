@@ -1,22 +1,18 @@
 package tk.zwander.rootactivitylauncher.views.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -26,21 +22,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import tk.zwander.rootactivitylauncher.R
 import tk.zwander.rootactivitylauncher.views.dialogs.AdvancedUsageDialog
 
+/**
+ * A persistent, pill-shaped search bar. The [expanded] state follows the
+ * focus of the field: when the user focuses it, [onExpandChange] is called
+ * with true (which shows the extra search options), and false when focus
+ * is lost.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchComponent(
@@ -50,92 +49,63 @@ fun SearchComponent(
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var showingAdvancedUsage by remember {
-        mutableStateOf(false)
-    }
+    var showingAdvancedUsage by remember { mutableStateOf(false) }
 
-    val focusRequester = remember { FocusRequester() }
+    val interactionSource = remember { MutableInteractionSource() }
+    val focused by interactionSource.collectIsFocusedAsState()
 
     val softwareKeyboardController = LocalSoftwareKeyboardController.current
 
-    Box(
-        modifier = modifier,
-        contentAlignment = Alignment.CenterEnd
-    ) {
-        AnimatedVisibility(
-            visible = expanded,
-            enter = fadeIn() + expandHorizontally(expandFrom = Alignment.End),
-            exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.End),
-        ) {
-            LaunchedEffect(null) {
-                focusRequester.requestFocus()
-            }
+    LaunchedEffect(focused) {
+        onExpandChange(focused)
+    }
 
-            TextField(
-                value = query,
-                onValueChange = onQueryChange,
-                modifier = Modifier.fillMaxWidth()
-                    .clearFocusOnKeyboardDismiss()
-                    .focusRequester(focusRequester),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                ),
-                leadingIcon = {
-                    IconButton(
-                        onClick = {
-                            showingAdvancedUsage = true
-                        }
-                    ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_baseline_help_outline_24),
-                            contentDescription = stringResource(id = R.string.usage_advanced_search)
-                        )
-                    }
-                },
-                trailingIcon = {
-                    IconButton(
-                        onClick = {
-                            if (query.isNotBlank()) {
-                                onQueryChange("")
-                            } else {
-                                softwareKeyboardController?.hide()
-                                onExpandChange(false)
-                            }
-                        }
-                    ) {
-                        Icon(
-                            painter = rememberVectorPainter(Icons.Outlined.Close),
-                            contentDescription = stringResource(
-                                id = if (query.isNotBlank()) {
-                                    R.string.clear
-                                } else {
-                                    R.string.close
-                                }
-                            )
-                        )
-                    }
-                },
-                keyboardOptions = KeyboardOptions.Default.copy(autoCorrectEnabled = false),
-                placeholder = {
-                    Text(text = stringResource(R.string.search))
-                },
-            )
-        }
-
-        AnimatedVisibility(
-            visible = !expanded,
-            enter = fadeIn(),
-            exit = fadeOut()
-        ) {
-            IconButton(onClick = { onExpandChange(true) }) {
+    TextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .clearFocusOnKeyboardDismiss(),
+        shape = MaterialTheme.shapes.extraLarge,
+        interactionSource = interactionSource,
+        singleLine = true,
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            disabledIndicatorColor = Color.Transparent,
+        ),
+        leadingIcon = {
+            IconButton(
+                onClick = {
+                    showingAdvancedUsage = true
+                }
+            ) {
                 Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = stringResource(id = R.string.search)
+                    painter = painterResource(id = R.drawable.ic_baseline_help_outline_24),
+                    contentDescription = stringResource(id = R.string.usage_advanced_search)
                 )
             }
-        }
-    }
+        },
+        trailingIcon = {
+            if (query.isNotBlank()) {
+                IconButton(
+                    onClick = { onQueryChange("") }
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Close,
+                        contentDescription = stringResource(id = R.string.clear)
+                    )
+                }
+            }
+        },
+        keyboardOptions = KeyboardOptions.Default.copy(autoCorrectEnabled = false),
+        placeholder = {
+            Text(text = stringResource(R.string.search))
+        },
+    )
 
     AdvancedUsageDialog(showing = showingAdvancedUsage) {
         showingAdvancedUsage = false

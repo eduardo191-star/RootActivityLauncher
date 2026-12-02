@@ -3,10 +3,8 @@ package tk.zwander.rootactivitylauncher.views.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
-import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
-import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -21,7 +19,7 @@ import tk.zwander.rootactivitylauncher.util.plus
 
 @Composable
 fun AppList(
-    appListState: LazyStaggeredGridState,
+    appListState: LazyListState,
     filteredApps: List<BaseInfoModel>,
     isForTasker: Boolean,
     onItemSelected: (BaseComponentInfo) -> Unit,
@@ -37,13 +35,11 @@ fun AppList(
         else filteredApps
     }
 
-    LazyVerticalStaggeredGrid(
-        columns = StaggeredGridCells.Adaptive(400.dp),
+    LazyColumn(
         modifier = modifier,
-        contentPadding = contentPaddingValues + PaddingValues(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalItemSpacing = 8.dp,
         state = appListState,
+        contentPadding = contentPaddingValues + PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         items(items = actualFilteredApps, key = { if (it is AppModel) it.pInfo.packageName else "favorite_item" }) { info ->
             AppItem(

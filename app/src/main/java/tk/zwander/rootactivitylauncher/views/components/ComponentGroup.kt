@@ -1,12 +1,7 @@
 package tk.zwander.rootactivitylauncher.views.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -60,7 +55,7 @@ fun ComponentGroup(
 
     val titleText = stringResource(id = titleRes, count)
 
-    AnimatedVisibility(visible = count > 0) {
+    if (count > 0) {
         Column(
             modifier = modifier
         ) {
@@ -111,17 +106,14 @@ fun ComponentGroup(
                 )
             }
 
-            AnimatedVisibility(
-                modifier = Modifier.fillMaxWidth(),
-                visible = expanded && items.isNotEmpty(),
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically(),
-            ) {
+            //Plain conditional instead of AnimatedVisibility: expand/collapse
+            //animations on every list item are a significant source of
+            //scroll jank on low-end devices.
+            if (expanded && items.isNotEmpty()) {
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 500.dp)
-                        .animateContentSize(),
+                        .heightIn(max = 500.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                     contentPadding = PaddingValues(
                         top = 4.dp,

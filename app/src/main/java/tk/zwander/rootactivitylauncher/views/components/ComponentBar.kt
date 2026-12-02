@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
@@ -232,7 +233,7 @@ private fun BarGuts(
 
                 SubcomposeAsyncImage(
                     model = ImageRequest.Builder(context)
-                        .crossfade(true)
+                        .crossfade(false)
                         .data(icon)
                         .memoryCacheKey(subLabel)
                         .build(),
@@ -240,6 +241,7 @@ private fun BarGuts(
                     modifier = Modifier
                         .size(if (availability == Availability.NA) 48.dp else 32.dp)
                         .align(Alignment.Center)
+                        .clip(RoundedCornerShape(10.dp))
                         .then(
                             if (availability != Availability.NA || systemApp) {
                                 Modifier.combinedClickable(

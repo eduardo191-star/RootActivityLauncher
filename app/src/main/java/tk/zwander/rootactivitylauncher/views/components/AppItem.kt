@@ -8,7 +8,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -36,11 +37,28 @@ fun AppItem(
     extractCallback: (AppModel) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    //The enabled check requires a binder call to PackageManager, so only do
+    //it once per item instead of every time the item scrolls back into
+    //view (major source of scroll jank).
     var enabled by rememberSaveable(if (info is AppModel) info.pInfo.packageName else null) {
         mutableStateOf(true)
     }
+    var enabledChecked by rememberSaveable(if (info is AppModel) info.pInfo.packageName else null) {
+        mutableStateOf(false)
+    }
 
     val context = LocalContext.current
+
+    if (info is AppModel && !enabledChecked) {
+        LaunchedEffect(info.pInfo.packageName) {
+            enabled = withContext(Dispatchers.IO) {
+                info.info?.isActuallyEnabled(context) == true
+            }
+            enabledChecked = true
+        }
+    }
+
+    val effectiveEnabled = enabled
 
     val filteredActivities by info.filteredActivities.collectAsState()
     val filteredServices by info.filteredServices.collectAsState()
@@ -58,16 +76,9 @@ fun AppItem(
     val servicesLoading by info.servicesLoading.collectAsState()
     val receiversLoading by info.receiversLoading.collectAsState()
 
-    if (info is AppModel) {
-        LaunchedEffect(info.pInfo.packageName) {
-            enabled = withContext(Dispatchers.IO) {
-                info.info?.isActuallyEnabled(context) == true
-            }
-        }
-    }
-    
-    ElevatedCard(
+    Card(
         modifier = modifier,
+        shape = MaterialTheme.shapes.large,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -79,7 +90,7 @@ fun AppItem(
                     .padding(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 4.dp),
                 app = info,
                 extractCallback = extractCallback,
-                enabled = enabled,
+                enabled = effectiveEnabled,
                 onEnabledChanged = {
                     enabled = it
                 },
@@ -90,7 +101,7 @@ fun AppItem(
                 items = filteredActivities,
                 forTasker = isForTasker,
                 expanded = activitiesExpanded,
-                appEnabled = enabled,
+                appEnabled = effectiveEnabled,
                 loading = activitiesLoading,
                 onExpandChange = {
                     info.activitiesExpanded.value = it
@@ -106,7 +117,7 @@ fun AppItem(
                 items = filteredServices,
                 forTasker = isForTasker,
                 expanded = servicesExpanded,
-                appEnabled = enabled,
+                appEnabled = effectiveEnabled,
                 loading = servicesLoading,
                 onExpandChange = {
                     info.servicesExpanded.value = it
@@ -122,7 +133,7 @@ fun AppItem(
                 items = filteredReceivers,
                 forTasker = isForTasker,
                 expanded = receiversExpanded,
-                appEnabled = enabled,
+                appEnabled = effectiveEnabled,
                 loading = receiversLoading,
                 onExpandChange = {
                     info.receiversExpanded.value = it

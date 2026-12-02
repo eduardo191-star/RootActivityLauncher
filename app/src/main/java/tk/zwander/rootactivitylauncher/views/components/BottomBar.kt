@@ -56,7 +56,7 @@ fun BottomBar(
 
     Surface(
         modifier = modifier,
-        color = MaterialTheme.colorScheme.surface,
+        color = MaterialTheme.colorScheme.surfaceContainer,
         shadowElevation = 3.0.dp,
         tonalElevation = 3.0.dp,
     ) {

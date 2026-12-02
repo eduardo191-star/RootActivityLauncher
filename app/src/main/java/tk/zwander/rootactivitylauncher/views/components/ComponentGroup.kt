@@ -34,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import tk.zwander.rootactivitylauncher.data.component.BaseComponentInfo
 
 @Composable
@@ -77,7 +76,8 @@ fun ComponentGroup(
             ) {
                 Text(
                     text = stringResource(id = titleRes, count),
-                    fontSize = 18.sp,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
                 )
 
                 Spacer(Modifier.weight(1f))

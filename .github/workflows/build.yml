@@ -1,0 +1,60 @@
+name: Build and Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Reemplazar android.jar con APIs ocultas (API 36)
+        run: |
+          SDK_DIR="${ANDROID_HOME}/platforms/android-36"
+          curl -L -o "${SDK_DIR}/android.jar" \
+            "https://raw.githubusercontent.com/Reginer/aosp-android-jar/main/android-36/android.jar"
+          ls -la "${SDK_DIR}/android.jar"
+
+      - name: Compilar release
+        run: ./gradlew assembleRelease --stacktrace
+
+      - name: Firmar con el keystore de los secretos
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KS_PASSWORD }}
+          KS_ALIAS: ${{ secrets.KS_ALIAS }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > signing.jks
+          BT="${ANDROID_HOME}/build-tools/$(ls ${ANDROID_HOME}/build-tools | sort -V | tail -1)"
+          echo "Build tools: ${BT}"
+          for APK in app/build/outputs/apk/release/*.apk; do
+            BASE=$(basename "$APK" .apk)
+            "${BT}/zipalign" -f 4 "$APK" "${BASE}-aligned.apk"
+            "${BT}/apksigner" sign --ks signing.jks --ks-key-alias "$KS_ALIAS" \
+              --ks-pass pass:"$KS_PASS" --key-pass pass:"$KS_PASS" \
+              --out "${BASE}-signed.apk" "${BASE}-aligned.apk"
+            "${BT}/apksigner" verify "${BASE}-signed.apk"
+            echo "Firmado: ${BASE}-signed.apk"
+          done
+          rm -f signing.jks
+
+      - name: Publicar en GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Root Activity Launcher (build ${{ github.run_number }})
+          files: app/build/outputs/apk/release/*-signed.apk

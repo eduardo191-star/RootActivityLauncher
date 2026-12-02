@@ -41,7 +41,6 @@ android {
     }
 
     buildFeatures {
-        viewBinding = true
         compose = true
     }
 }
@@ -58,11 +57,10 @@ dependencies {
     implementation(libs.documentfile)
 
     implementation(libs.compose.material3)
+    implementation(libs.material.icons.core)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.runtime)
-    implementation(libs.compose.material)
     implementation(libs.activity.compose)
-    implementation(libs.compose.theme.adapter3)
     implementation(libs.datastore.preferences)
 
     implementation(libs.coil)
